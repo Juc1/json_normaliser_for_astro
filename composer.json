@@ -1,0 +1,21 @@
+{
+  "name": "juc1/json_normaliser_for_astro",
+  "description": "Reusable Drupal 11 module exposing Astro-ready, pre-normalised JSON endpoints (Canvas component trees, and later nodes/entities).",
+  "type": "drupal-custom-module",
+  "license": "MIT",
+  "homepage": "https://github.com/Juc1/json_normaliser_for_astro",
+  "authors": [
+    {
+      "name": "Juc1",
+      "role": "Maintainer"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/Juc1/json_normaliser_for_astro/issues",
+    "source": "https://github.com/Juc1/json_normaliser_for_astro"
+  },
+  "require": {
+    "php": ">=8.2",
+    "drupal/core": "^10 || ^11"
+  }
+}

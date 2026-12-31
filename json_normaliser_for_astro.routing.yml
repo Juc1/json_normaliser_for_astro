@@ -1,0 +1,74 @@
+# =============================================================================
+# ROUTES FOR JSON NORMALISER FOR ASTRO
+# =============================================================================
+# All endpoints are read-only GET endpoints returning CacheableJsonResponse.
+# Route access is public (`_access: 'TRUE'`) so static site generators like
+# Astro can fetch published content anonymously, while EVERY entity and field
+# returned is strictly filtered by Drupal's access system (`->access('view')`)
+# and publication status (`status = 1`).
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# PHASE 1: DRUPAL CANVAS PAGES
+# -----------------------------------------------------------------------------
+
+# Collection endpoint: returns all published, view-accessible Canvas pages with
+# pre-built recursive component trees (`tree` / `childrenBySlot`) and resolved
+# component inputs.
+json_normaliser_for_astro.canvas_pages:
+  path: '/api/astro/canvas-pages'
+  defaults:
+    _controller: '\Drupal\json_normaliser_for_astro\Controller\CanvasPagesController::collection'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+
+# Single-page endpoint: returns one published, view-accessible Canvas page by
+# its numeric Drupal Canvas page ID.
+json_normaliser_for_astro.canvas_page_single:
+  path: '/api/astro/canvas-pages/{canvas_page}'
+  defaults:
+    _controller: '\Drupal\json_normaliser_for_astro\Controller\CanvasPagesController::single'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    canvas_page: '\d+'
+
+# -----------------------------------------------------------------------------
+# PHASE 2: GENERIC SCHEMA-DRIVEN NODE ENDPOINTS (ZERO HARDCODED CONTENT TYPES)
+# -----------------------------------------------------------------------------
+
+# Discovery index: dynamically lists every exposed Drupal node content type,
+# its published node count, and its `/api/astro/nodes/{bundle}` endpoint URL.
+json_normaliser_for_astro.node_bundles:
+  path: '/api/astro/nodes'
+  defaults:
+    _controller: '\Drupal\json_normaliser_for_astro\Controller\NodesController::bundles'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+
+# Dynamic bundle collection: automatically serves ANY Drupal content type
+# (e.g. `/api/astro/nodes/article`, `/api/astro/nodes/portfolio`, or any custom
+# bundle on future Drupal sites). Supports `?sort=`, `?limit=`, `?offset=`.
+json_normaliser_for_astro.node_collection:
+  path: '/api/astro/nodes/{bundle}'
+  defaults:
+    _controller: '\Drupal\json_normaliser_for_astro\Controller\NodesController::collection'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    # Restrict `{bundle}` to valid Drupal machine-name characters.
+    bundle: '[a-z0-9_]+'
+
+# Single node endpoint: returns one published, view-accessible node by content
+# type machine name and numeric Drupal node ID (`nid`).
+json_normaliser_for_astro.node_single:
+  path: '/api/astro/nodes/{bundle}/{nid}'
+  defaults:
+    _controller: '\Drupal\json_normaliser_for_astro\Controller\NodesController::single'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    bundle: '[a-z0-9_]+'
+    nid: '\d+'

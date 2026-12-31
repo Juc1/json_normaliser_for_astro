@@ -1,0 +1,25 @@
+# Default configuration for JSON Normaliser for Astro.
+#
+# BUNDLE EXPOSURE POLICY:
+# - `exposed_bundles: []` (empty list) = auto-expose ALL Drupal node content
+#   types that anonymous/requesting users have view access to (minus anything
+#   listed in `excluded_bundles`). This makes the module plug-and-play on any
+#   new Drupal-to-Astro site with zero hardcoded content types.
+# - To lock a site down to an explicit allowlist, list machine names here, e.g.:
+#     exposed_bundles:
+#       - article
+#       - page
+#       - portfolio
+exposed_bundles: []
+
+# Content type machine names that should NEVER be served at /api/astro/nodes/{bundle},
+# even when `exposed_bundles` is empty (e.g. internal notes or admin-only types).
+excluded_bundles: []
+
+# Default maximum number of nodes returned by `/api/astro/nodes/{bundle}` when
+# no `?limit=` query parameter is provided (generous for static Astro builds).
+default_limit: 500
+
+# PHP date() format used for the convenience `formattedDate` field on nodes
+# (default matches `en-US` long format, e.g. "November 15, 2026").
+date_format: 'F j, Y'

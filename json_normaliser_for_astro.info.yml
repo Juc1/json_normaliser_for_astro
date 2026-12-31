@@ -1,0 +1,12 @@
+name: 'JSON Normaliser for Astro'
+type: module
+description: 'Exposes clean, pre-normalised JSON endpoints (starting with Drupal Canvas pages) ready for decoupled Astro frontends.'
+package: 'Decoupled / Astro'
+core_version_requirement: ^10 || ^11
+version: '0.1.0'
+# Note: We intentionally avoid a hard dependency on `canvas:canvas` here so this
+# module can be reused on future Drupal-to-Astro sites with or without Canvas.
+# The Canvas page endpoints gracefully check whether the `canvas_page` entity
+# type exists at runtime.
+dependencies:
+  - drupal:path_alias

@@ -1,0 +1,48 @@
+# =============================================================================
+# SERVICES FOR JSON NORMALISER FOR ASTRO
+# =============================================================================
+# Business logic lives in injectable services rather than controllers so each
+# normaliser can be reused across controllers, Drush commands, or unit/kernel
+# tests on any future Drupal-to-Astro site.
+# =============================================================================
+services:
+  # Handles absolute URL resolution, WYSIWYG HTML image rewriting, and stripping
+  # Canvas responsive image query strings (`?alternateWidths=...`).
+  json_normaliser_for_astro.url_normaliser:
+    class: Drupal\json_normaliser_for_astro\Service\UrlNormaliser
+    arguments:
+      - '@request_stack'
+
+  # Phase 1: Loads published Drupal Canvas pages (`canvas_page`), resolves
+  # component inputs via Canvas's `inputs_resolved` computed property, and
+  # constructs the nested `tree` (`childrenBySlot`) expected by Astro.
+  json_normaliser_for_astro.canvas_page_normaliser:
+    class: Drupal\json_normaliser_for_astro\Service\CanvasPageNormaliser
+    arguments:
+      - '@entity_type.manager'
+      - '@path_alias.manager'
+      - '@json_normaliser_for_astro.url_normaliser'
+      - '@logger.channel.default'
+
+  # Phase 2: Generic schema-driven field normaliser that inspects Drupal field
+  # types (image, file, media, taxonomy, formatted text, link, scalars, etc.)
+  # and converts them into clean Astro-ready JSON without hardcoding field names.
+  json_normaliser_for_astro.field_normaliser:
+    class: Drupal\json_normaliser_for_astro\Service\FieldNormaliser
+    arguments:
+      - '@file_url_generator'
+      - '@renderer'
+      - '@path_alias.manager'
+      - '@json_normaliser_for_astro.url_normaliser'
+      - '@logger.channel.default'
+
+  # Phase 2: Generic node normaliser that dynamically discovers and serves any
+  # permitted Drupal node content type (`node_type`) at `/api/astro/nodes/{bundle}`.
+  json_normaliser_for_astro.node_normaliser:
+    class: Drupal\json_normaliser_for_astro\Service\NodeNormaliser
+    arguments:
+      - '@entity_type.manager'
+      - '@path_alias.manager'
+      - '@config.factory'
+      - '@module_handler'
+      - '@json_normaliser_for_astro.field_normaliser'
